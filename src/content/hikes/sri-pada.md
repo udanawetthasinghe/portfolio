@@ -1,0 +1,10 @@
+---
+title: Sri Pada (Adam's Peak), 8 times
+years: Around 1998, 2004, 2011, 2012, 2013, 2014, 2015 and 2018
+sortYear: 2018
+links:
+  - label: Blog post, Aug 2012
+    url: https://kasunamarasena.blogspot.com/2012/08/off-season-journey-to-sri-pada.html
+---
+
+Always climbed by the longest, least-used trails: Kuruwita to Erathna, Palabaddala (Ratnapura) and Udamalimboda to Deraniyagala, including 2 off-season climbs. In the Aug 2012 off-season hike, five of us climbed the 13 km Erathna to Kuruwita trail from about 300 m to 2,250 m in roughly 11 hours and spent a freezing night at the summit.

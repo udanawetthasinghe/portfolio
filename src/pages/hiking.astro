@@ -1,0 +1,55 @@
+---
+import Link from '../components/Link.astro';
+import { Picture } from 'astro:assets';
+import { getCollection, render } from 'astro:content';
+import PageHeader from '../components/PageHeader.astro';
+import Layout from '../layouts/Layout.astro';
+import { getHikePhoto } from '../lib/hikes';
+
+const sorted = (await getCollection('hikes')).sort((a, b) => b.data.sortYear - a.data.sortYear);
+const hikes = await Promise.all(sorted.map(async (e) => ({ ...e, Content: (await render(e)).Content })));
+---
+
+<Layout
+  title="Hiking"
+  description="Hikes in Sri Lanka by Udana Wetthasinghe: Sri Pada, the Knuckles Range, Kirigalpotta and other adventurous, rarely used trails."
+>
+  <PageHeader
+    title="Hiking"
+    intro="Adventurous and rarely used trails in Sri Lanka with a regular hiking team. Several trips are written up by hiking partner Kasun Amarasena on his blog."
+  />
+  <ul class="entries">
+    {
+      hikes.map(({ data, Content }) => (
+        <li class="entry">
+          <div class="when">
+            <p>{data.years}</p>
+            {data.duration && <p>{data.duration}</p>}
+          </div>
+          <div class="body">
+            <h2>{data.title}</h2>
+            <div class="prose"><Content /></div>
+            {data.photo && (
+              <Picture
+                src={getHikePhoto(data.photo.file)}
+                alt={data.photo.alt}
+                formats={['avif', 'webp']}
+                widths={[400, 700, 1100]}
+                sizes="(min-width: 48rem) 34rem, 100vw"
+                class="photo"
+              />
+            )}
+            {data.links.length > 0 && (
+              <ul class="links">{data.links.map((l) => <li><Link href={l.url}>{l.label}</Link></li>)}</ul>
+            )}
+          </div>
+        </li>
+      ))
+    }
+  </ul>
+</Layout>
+
+<style>
+  h2 { font-size: 1.35rem; }
+  .body :global(.photo) { max-width: min(100%, 34rem); margin: 1rem 0; }
+</style>

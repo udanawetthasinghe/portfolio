@@ -1,0 +1,25 @@
+---
+import Link from './Link.astro';
+import { profile } from '../lib/site';
+---
+
+<footer>
+  <div class="wrap">
+    <p>{profile.name}, {profile.location}</p>
+    <ul>
+      <li><a href={`mailto:${profile.email}`}>Email</a></li>
+      <li><Link href={profile.links.linkedin}>LinkedIn</Link></li>
+      <li><Link href={profile.links.github}>GitHub</Link></li>
+      <li><a href="/cv/">CV</a></li>
+    </ul>
+  </div>
+</footer>
+
+<style>
+  footer { border-top: 1px solid var(--line); margin-top: auto; font-size: .92rem; }
+  .wrap { display: flex; flex-wrap: wrap; justify-content: space-between; gap: .5rem 2rem; padding-block: 1.5rem; }
+  p { color: var(--muted); }
+  ul { display: flex; gap: 1.25rem; list-style: none; padding: 0; margin: 0; }
+  a { color: var(--fg); }
+  @media print { footer { display: none; } }
+</style>

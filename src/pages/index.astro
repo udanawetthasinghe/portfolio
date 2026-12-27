@@ -1,0 +1,52 @@
+---
+import Link from '../components/Link.astro';
+import { Picture } from 'astro:assets';
+import portrait from '../../photos/udana-graduation-portrait-standing.jpg';
+import PhotoStrip from '../components/PhotoStrip.astro';
+import Layout from '../layouts/Layout.astro';
+import { profile } from '../lib/site';
+---
+
+<Layout
+  description="Portfolio of Udana Wetthasinghe, software and network engineer in Finland. MSc in Full Stack Software Development (JAMK) and Cisco CCNA certified."
+>
+  <div class="hero">
+    <Picture
+      src={portrait}
+      alt="Udana Wetthasinghe in a black blazer and white shirt, holding a JAMK degree certificate and a red rose"
+      formats={['avif', 'webp']}
+      widths={[400, 640, 900, 1200]}
+      sizes="(min-width: 56rem) 33rem, 100vw"
+      loading="eager"
+      fetchpriority="high"
+    />
+    <div class="text">
+      <h1>{profile.name}</h1>
+      <p class="headline">{profile.headline}</p>
+      <div class="actions">
+        <a class="button" href="/cv/">CV</a>
+        <Link class="text-link" href={profile.links.linkedin}>LinkedIn</Link>
+        <Link class="text-link" href={profile.links.github}>GitHub</Link>
+        <a class="text-link" href="/contact/">Contact</a>
+      </div>
+      <p class="bio">{profile.shortBio}</p>
+      <p class="open">{profile.openTo}</p>
+    </div>
+  </div>
+  <PhotoStrip />
+</Layout>
+
+<style>
+  .hero { display: grid; gap: 2rem; }
+  .hero :global(img) { width: 100%; aspect-ratio: 4 / 4.4; object-fit: cover; object-position: 60% 22%; }
+  h1 { font-size: clamp(2.4rem, 5vw, 3.75rem); }
+  .headline { margin-top: 1rem; font-size: 1.15rem; line-height: 1.5; }
+  .actions { margin-top: 1.75rem; }
+  .bio { margin-top: 2rem; line-height: 1.75; color: var(--muted); }
+  .open { margin-top: 1.25rem; padding-top: 1.25rem; border-top: 1px solid var(--line); }
+  @media (min-width: 56rem) {
+    .hero { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: clamp(2.5rem, 5vw, 5rem); align-items: center; }
+    .text { order: -1; }
+    .hero :global(img) { height: calc(100svh - 11rem); min-height: 24rem; max-height: 38rem; aspect-ratio: auto; }
+  }
+</style>

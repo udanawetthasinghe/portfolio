@@ -1,0 +1,29 @@
+---
+import Link from '../../components/Link.astro';
+import PageHeader from '../../components/PageHeader.astro';
+import PhotoGrid from '../../components/PhotoGrid.astro';
+import Layout from '../../layouts/Layout.astro';
+import { getAlbums } from '../../lib/albums';
+import { profile } from '../../lib/site';
+
+export async function getStaticPaths() {
+  return (await getAlbums()).map((props) => ({ params: { album: props.album.id }, props }));
+}
+const { album, photos } = Astro.props;
+---
+
+<Layout
+  title={`${album.data.title} Gallery`}
+  description={`${album.data.title} album by Udana Wetthasinghe, Redwalk Photography. ${album.data.description}`}
+>
+  <p class="back"><a href="/gallery/">All albums</a></p>
+  <PageHeader title={album.data.title} intro={album.data.description} />
+  {photos.length > 0 ? <PhotoGrid photos={photos} /> : <p class="empty">Photos coming soon.</p>}
+  <p class="more"><Link href={profile.links.facebook}>See more on the Redwalk Photography Facebook page</Link></p>
+</Layout>
+
+<style>
+  .back { margin-bottom: 1.5rem; }
+  .empty { background: var(--panel); color: var(--muted); padding: 4rem 1.5rem; text-align: center; }
+  .more { margin-top: 2.5rem; }
+</style>

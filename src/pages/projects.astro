@@ -1,0 +1,57 @@
+---
+import Link from '../components/Link.astro';
+import { getCollection } from 'astro:content';
+import PageHeader from '../components/PageHeader.astro';
+import Layout from '../layouts/Layout.astro';
+import { byOrder } from '../lib/format';
+import { profile } from '../lib/site';
+
+const projects = (await getCollection('projects')).sort(byOrder);
+const writing = (await getCollection('writing')).sort(byOrder);
+---
+
+<Layout
+  title="Projects"
+  description="Projects by Udana Wetthasinghe, including the Dengue Information System (DIS), a MERN and Python Flask platform with a live site and open repositories."
+>
+  <PageHeader title="Projects" />
+  <section aria-label="Projects">
+    <ul class="entries">
+      {
+        projects.map(({ data }) => (
+          <li class="entry">
+            <p class="when">{data.period}</p>
+            <div class="body">
+              <h2>{data.title}</h2>
+              <p>{data.summary}</p>
+              {data.highlights.length > 0 && <ul>{data.highlights.map((h) => <li>{h.text}</li>)}</ul>}
+              {data.links.length > 0 && (
+                <ul class="links">{data.links.map((l) => <li><Link href={l.url}>{l.label}</Link></li>)}</ul>
+              )}
+            </div>
+          </li>
+        ))
+      }
+    </ul>
+  </section>
+  <section aria-labelledby="writing">
+    <h2 id="writing">Writing and analysis</h2>
+    <p class="note">Articles published on <Link href={profile.links.linkedin}>LinkedIn</Link>.</p>
+    <ul class="articles">
+      {
+        writing.map(({ data }) => (
+          <li>
+            <h3>{data.link ? <Link href={data.link}>{data.title}</Link> : data.title}</h3>
+            <p class="muted">{data.summary}</p>
+          </li>
+        ))
+      }
+    </ul>
+  </section>
+</Layout>
+
+<style>
+  .entry h2 { font-size: 1.45rem; }
+  .note { margin: -.75rem 0 1.5rem; }
+  .articles { list-style: none; padding: 0; margin: 0; display: grid; gap: 1.75rem 2.5rem; grid-template-columns: repeat(auto-fill, minmax(min(100%, 20rem), 1fr)); }
+</style>

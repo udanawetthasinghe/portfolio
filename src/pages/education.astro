@@ -1,0 +1,59 @@
+---
+import Link from '../components/Link.astro';
+import { getCollection } from 'astro:content';
+import PageHeader from '../components/PageHeader.astro';
+import Layout from '../layouts/Layout.astro';
+import { byOrder, byMostRecent, formatPeriod } from '../lib/format';
+
+const education = (await getCollection('education')).sort(byMostRecent);
+const certifications = (await getCollection('certifications')).sort(byOrder);
+const groups = [
+  { title: 'Certifications', items: certifications.filter((c) => c.data.status === 'held') },
+  { title: 'In progress', items: certifications.filter((c) => c.data.status !== 'held') },
+].filter((g) => g.items.length > 0);
+const statusLabel = { held: 'Held', studying: 'Studying', enrolled: 'Enrolled' };
+---
+
+<Layout
+  title="Education and Certifications"
+  description="Education and certifications of Udana Wetthasinghe: MSc from JAMK (grade 5/5), BSc from the University of Colombo, and Cisco CCNA."
+>
+  <PageHeader title="Education and Certifications" />
+  <section aria-labelledby="education">
+    <h2 id="education">Education</h2>
+    <ul class="entries">
+      {
+        education.map(({ data }) => (
+          <li class="entry">
+            <p class="when">{formatPeriod(data.start, data.end)}</p>
+            <div class="body">
+              <h3>{data.title}</h3>
+              <p>{[data.institution, data.location].filter(Boolean).join(', ')}</p>
+              {data.grade && <p>Grade {data.grade}</p>}
+              {data.details.length > 0 && <ul>{data.details.map((d) => <li>{d}</li>)}</ul>}
+            </div>
+          </li>
+        ))
+      }
+    </ul>
+  </section>
+  {
+    groups.map((group) => (
+      <section>
+        <h2>{group.title}</h2>
+        <ul class="entries">
+          {group.items.map(({ data }) => (
+            <li class="entry">
+              <p class="when">{statusLabel[data.status]}</p>
+              <div class="body">
+                <h3>{data.title}</h3>
+                <p class="muted">{data.issuer}{data.note && `. ${data.note}`}</p>
+                {data.link && <p><Link href={data.link}>View badge<span class="sr"> for {data.title}</span></Link></p>}
+              </div>
+            </li>
+          ))}
+        </ul>
+      </section>
+    ))
+  }
+</Layout>

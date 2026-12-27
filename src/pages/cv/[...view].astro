@@ -1,0 +1,241 @@
+---
+import Link from '../../components/Link.astro';
+import { getCollection } from 'astro:content';
+import Layout from '../../layouts/Layout.astro';
+import { byOrder, byMostRecent, formatPeriod } from '../../lib/format';
+import { phoneHref, profile, skills } from '../../lib/site';
+
+type Focus = 'software' | 'infrastructure';
+
+export function getStaticPaths() {
+  return [
+    { params: { view: undefined }, props: { focus: undefined } },
+    { params: { view: 'software' }, props: { focus: 'software' as const } },
+    { params: { view: 'infrastructure' }, props: { focus: 'infrastructure' as const } },
+  ];
+}
+const { focus } = Astro.props as { focus?: Focus };
+
+// A view only changes order and emphasis. The facts are the same in all three.
+const isRelevant = (item: { focus: Focus[] }) => !!focus && item.focus.includes(focus);
+const relevantFirst = <T,>(items: T[], test: (item: T) => boolean) => [
+  ...items.filter(test),
+  ...items.filter((item) => !test(item)),
+];
+
+const jobs = (await getCollection('experience')).sort(byMostRecent);
+const education = (await getCollection('education')).sort(byMostRecent);
+const certifications = (await getCollection('certifications')).sort(byOrder);
+const projectRelevant = (p: (typeof projects)[number]) =>
+  isRelevant(p.data) || p.data.highlights.some(isRelevant);
+const projects = (await getCollection('projects')).sort(byOrder);
+const publications = (await getCollection('publications')).sort((a, b) => b.data.year - a.data.year);
+
+const views = [
+  { label: 'General', href: '/cv/', focus: undefined, about: 'Full CV without a specific emphasis.' },
+  { label: 'Software', href: '/cv/software/', focus: 'software', about: 'Full stack, backend, frontend and database work comes first and is marked.' },
+  { label: 'Infrastructure', href: '/cv/infrastructure/', focus: 'infrastructure', about: 'Network, systems and data center work comes first and is marked.' },
+];
+const view = views.find((v) => v.focus === focus)!;
+const short = (url: string) => url.replace(/^https:\/\/(www\.)?/, '');
+const statusLabel = { held: '', studying: 'studying', enrolled: 'enrolled' };
+---
+
+<Layout
+  title={focus ? `CV, ${view.label}` : 'CV'}
+  description={`Printable CV of ${profile.name}, ${view.label.toLowerCase()} view: experience, skills, education, certifications and projects.`}
+>
+  <div class="tools">
+    <nav aria-label="CV views">
+      {views.map((v) => <a href={v.href} aria-current={v === view ? 'page' : undefined}>{v.label}</a>)}
+    </nav>
+    <button class="button print" type="button">Print or save as PDF</button>
+    <p class="muted">{view.about}</p>
+  </div>
+
+  <article class="cv">
+    <header>
+      <h1>{profile.name}</h1>
+      <p class="headline">{profile.headline}</p>
+      <p class="contact">
+        <span>{profile.location}</span>
+        <a href={`mailto:${profile.email}`}>{profile.email}</a>
+        <a href={phoneHref}>{profile.phone}</a>
+        <Link href={profile.links.linkedin}>{short(profile.links.linkedin)}</Link>
+        <Link href={profile.links.github}>{short(profile.links.github)}</Link>
+      </p>
+      <p>{profile.shortBio}</p>
+    </header>
+
+    <section>
+      <h2>Skills</h2>
+      <dl>
+        {
+          relevantFirst(skills, isRelevant).map((group) => (
+            <div class:list={{ relevant: isRelevant(group) }}>
+              <dt>{group.title}</dt>
+              <dd>{group.text}</dd>
+            </div>
+          ))
+        }
+      </dl>
+    </section>
+
+    <section>
+      <h2>Experience</h2>
+      {
+        jobs.map(({ data }) => (
+          <div class="item">
+            <div class="top">
+              <h3>{data.role}</h3>
+              <p class="muted">{formatPeriod(data.start, data.end)}</p>
+            </div>
+            <p class="muted">{[data.organisation, data.location, data.type].filter(Boolean).join(', ')}</p>
+            {data.highlights.length > 0 && (
+              <ul>
+                {relevantFirst(data.highlights, isRelevant).map((h) => (
+                  <li class:list={{ relevant: isRelevant(h) }}>{h.text}</li>
+                ))}
+              </ul>
+            )}
+          </div>
+        ))
+      }
+    </section>
+
+    <section>
+      <h2>Education</h2>
+      {
+        education.map(({ data }) => (
+          <div class="item">
+            <div class="top">
+              <h3>{data.title}</h3>
+              <p class="muted">{formatPeriod(data.start, data.end)}</p>
+            </div>
+            <p class="muted">
+              {[data.institution, data.location, data.grade && `grade ${data.grade}`].filter(Boolean).join(', ')}
+            </p>
+            {data.details.length > 0 && <ul>{data.details.map((d) => <li>{d}</li>)}</ul>}
+          </div>
+        ))
+      }
+    </section>
+
+    <section>
+      <h2>Certifications and courses</h2>
+      <ul class="plain">
+        {
+          relevantFirst(certifications, (c) => isRelevant(c.data)).map(({ data }) => (
+            <li class:list={{ relevant: isRelevant(data) }}>
+              {data.link ? <Link href={data.link}>{data.title}</Link> : data.title}
+              <span class="muted">
+                {`, ${[data.issuer, statusLabel[data.status], data.note].filter(Boolean).join(', ')}`}
+              </span>
+            </li>
+          ))
+        }
+      </ul>
+    </section>
+
+    <section>
+      <h2>Projects</h2>
+      {
+        relevantFirst(projects, projectRelevant).map((project) => (
+          <div class:list={['item', { relevant: projectRelevant(project) }]}>
+            <div class="top">
+              <h3>{project.data.title}</h3>
+              <p class="muted">{project.data.period}</p>
+            </div>
+            <p>{project.data.summary}</p>
+            {project.data.highlights.length > 0 && (
+              <ul>
+                {relevantFirst(project.data.highlights, isRelevant).map((h) => (
+                  <li class:list={{ relevant: isRelevant(h) }}>{h.text}</li>
+                ))}
+              </ul>
+            )}
+            {project.data.links.length > 0 && (
+              <p>
+                {project.data.links.map((l, i) => (
+                  <Fragment>{i > 0 && ', '}<Link href={l.url}>{short(l.url).replace(/\/$/, '')}</Link></Fragment>
+                ))}
+              </p>
+            )}
+          </div>
+        ))
+      }
+    </section>
+
+    <section>
+      <h2>Publications</h2>
+      <ul class="plain">
+        {
+          publications.map(({ data }) => (
+            <li>
+              <strong>{data.title}</strong>. {data.authors && `${data.authors} (${data.year}). `}
+              <span class="muted">{data.venue}.</span>
+            </li>
+          ))
+        }
+      </ul>
+    </section>
+  </article>
+</Layout>
+
+<script>
+  document.querySelector('.print')?.addEventListener('click', () => window.print());
+</script>
+
+<style>
+  .tools { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 1rem 2rem; margin-bottom: 2.5rem; padding-bottom: 1.5rem; border-bottom: 1px solid var(--line); }
+  .tools p { flex-basis: 100%; }
+  .tools nav { display: flex; flex-wrap: wrap; gap: .5rem 1.5rem; }
+  .tools nav a { color: var(--fg); font-weight: 600; text-decoration: none; padding: .4rem 0; border-bottom: 2px solid transparent; }
+  .tools nav a:hover { border-color: var(--line); }
+  .tools nav a[aria-current] { border-color: var(--accent); }
+  :global(html:not(.js)) .print { display: none; }
+  .cv { max-width: 54rem; }
+  .cv > header > p { margin-top: .75rem; }
+  .headline { font-size: 1.1rem; }
+  .contact { display: flex; flex-wrap: wrap; gap: .1rem 1.25rem; font-size: .95rem; }
+  .cv a { color: var(--fg); }
+  .cv section { margin-top: 2.25rem; }
+  .cv h2 { font-size: 1.4rem; margin-bottom: 1rem; padding-bottom: .4rem; border-bottom: 1px solid var(--line); }
+  .cv h3 { font-size: 1.02rem; }
+  dl > div { padding-left: .8rem; border-left: 3px solid transparent; }
+  dl > div + div { margin-top: .6rem; }
+  dl > .relevant, .item.relevant { border-left-color: var(--accent); }
+  dt { font-weight: 600; }
+  .item + .item { margin-top: 1.35rem; }
+  .item.relevant { padding-left: .8rem; border-left: 3px solid var(--accent); }
+  .top { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 1.5rem; }
+  ul { margin: .4rem 0 0; padding-left: 1.15rem; }
+  li + li { margin-top: .25rem; }
+  li.relevant { font-weight: 600; }
+  li.relevant::marker { color: var(--accent); }
+  @media (min-width: 48rem) {
+    dl > div { display: grid; grid-template-columns: 12rem minmax(0, 1fr); gap: 1rem; }
+  }
+
+  @page { size: A4; margin: 12mm 14mm; }
+  @media print {
+    .tools { display: none; }
+    :global(body) { display: block; font-size: 9pt; line-height: 1.35; }
+    :global(main) { padding: 0; max-width: none; }
+    .cv { max-width: none; }
+    h1 { font-size: 22pt; }
+    .headline { font-size: 11pt; }
+    .contact { font-size: 8.5pt; }
+    .cv > header > p { margin-top: 5pt; }
+    .cv section { margin-top: 10pt; }
+    .cv h2 { font-size: 13pt; margin-bottom: 6pt; padding-bottom: 2pt; break-after: avoid; }
+    .cv h3 { font-size: 9.5pt; }
+    .top, .top + p { break-after: avoid; }
+    .item + .item { margin-top: 6pt; }
+    dl > div { display: grid; grid-template-columns: 38mm minmax(0, 1fr); gap: 4mm; break-inside: avoid; }
+    dl > div + div { margin-top: 3pt; }
+    li, .top { break-inside: avoid; }
+    li + li { margin-top: 1.5pt; }
+    .cv a { text-decoration: none; }
+  }
+</style>

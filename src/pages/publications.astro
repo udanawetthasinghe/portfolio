@@ -1,0 +1,79 @@
+---
+import Link from '../components/Link.astro';
+import { getCollection } from 'astro:content';
+import PageHeader from '../components/PageHeader.astro';
+import Layout from '../layouts/Layout.astro';
+import { profile, research } from '../lib/site';
+
+const publications = (await getCollection('publications')).sort((a, b) => b.data.year - a.data.year);
+const presentations = (await getCollection('presentations')).sort((a, b) => b.data.year - a.data.year);
+const groups = [
+  { title: 'Thesis', items: publications.filter((p) => p.data.kind === 'thesis') },
+  { title: 'Full papers', items: publications.filter((p) => p.data.kind === 'paper') },
+];
+---
+
+<Layout
+  title="Publications and Presentations"
+  description="Publications and conference presentations by W. A. U. K. Wetthasinghe on dengue management systems, forecasting models and system architecture."
+>
+  <PageHeader title="Publications and Conference Presentations" intro={`Publishing as ${profile.publishesAs}.`}>
+    <ul class="links">
+      <li><Link href={profile.links.researchgate}>ResearchGate</Link></li>
+      <li><Link href={profile.links.orcid}>ORCID</Link></li>
+    </ul>
+  </PageHeader>
+  <section aria-labelledby="interests">
+    <h2 id="interests">Research interests</h2>
+    <p class="prose">{research.interests}</p>
+  </section>
+  {
+    groups.map((group) => (
+      <section>
+        <h2>{group.title}</h2>
+        <ul class="entries">
+          {group.items.map(({ data }) => (
+            <li class="entry">
+              <p class="when">{data.year}</p>
+              <div class="body">
+                <h3>{data.link ? <Link href={data.link}>{data.title}</Link> : data.title}</h3>
+                {data.authors && <p>{data.authors}</p>}
+                <p class="muted">{data.venue}</p>
+                {data.description && <p>{data.description}</p>}
+              </div>
+            </li>
+          ))}
+        </ul>
+      </section>
+    ))
+  }
+  <section aria-labelledby="presentations">
+    <h2 id="presentations">International conference presentations and extended abstracts</h2>
+    <ul class="entries">
+      {
+        presentations.map(({ data }) => (
+          <li class="entry">
+            <p class="when">{data.year}</p>
+            <div class="body">
+              <h3>{data.link ? <Link href={data.link}>{data.title}</Link> : data.title}</h3>
+              {data.coauthors && <p>With {data.coauthors}</p>}
+              <p class="muted">{data.conference}</p>
+              <p class="muted">{data.place}{data.note && `. ${data.note}`}</p>
+            </div>
+          </li>
+        ))
+      }
+    </ul>
+  </section>
+  <section aria-labelledby="activity">
+    <h2 id="activity">Other research activity</h2>
+    <ul class="prose activity">{research.activities.map((a) => <li>{a}</li>)}</ul>
+  </section>
+</Layout>
+
+<style>
+  .links { margin-top: 1rem; }
+  .activity { padding-left: 1.15rem; margin: 0; }
+  .activity li + li { margin-top: .5rem; }
+  .activity li::marker { color: var(--accent); }
+</style>

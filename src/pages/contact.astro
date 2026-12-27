@@ -1,0 +1,38 @@
+---
+import Link from '../components/Link.astro';
+import PageHeader from '../components/PageHeader.astro';
+import Layout from '../layouts/Layout.astro';
+import { phoneHref, profile } from '../lib/site';
+
+const short = (url: string) => url.replace(/^https:\/\/(www\.)?/, '');
+const rows = [
+  ['Email', `mailto:${profile.email}`, profile.email],
+  ['Phone', phoneHref, profile.phone],
+  ['LinkedIn', profile.links.linkedin, short(profile.links.linkedin)],
+  ['GitHub', profile.links.github, short(profile.links.github)],
+  ['ResearchGate', profile.links.researchgate, short(profile.links.researchgate)],
+  ['ORCID', profile.links.orcid, short(profile.links.orcid)],
+  ['CCNA badge', profile.links.ccna, 'Verify on Credly'],
+];
+---
+
+<Layout
+  title="Contact"
+  description="Contact Udana Wetthasinghe, software and network engineer in Finland, by email, phone or LinkedIn."
+>
+  <PageHeader title="Contact" intro={profile.openTo} />
+  <dl>
+    {rows.map(([label, href, text]) => <div><dt>{label}</dt><dd><Link href={href}>{text}</Link></dd></div>)}
+    <div><dt>Location</dt><dd>{profile.location}</dd></div>
+  </dl>
+</Layout>
+
+<style>
+  dl { max-width: 44rem; }
+  dl > div { padding: 1rem 0; border-top: 1px solid var(--line); }
+  dl > div:last-child { border-bottom: 1px solid var(--line); }
+  dt { color: var(--muted); }
+  @media (min-width: 36rem) {
+    dl > div { display: grid; grid-template-columns: 8rem minmax(0, 1fr); gap: 1rem; }
+  }
+</style>

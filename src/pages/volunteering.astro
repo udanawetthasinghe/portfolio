@@ -1,0 +1,33 @@
+---
+import { getCollection, render } from 'astro:content';
+import PageHeader from '../components/PageHeader.astro';
+import Layout from '../layouts/Layout.astro';
+
+const sorted = (await getCollection('volunteering')).sort((a, b) => b.data.sortYear - a.data.sortYear);
+const entries = await Promise.all(sorted.map(async (e) => ({ ...e, Content: (await render(e)).Content })));
+---
+
+<Layout
+  title="Volunteering and Leadership"
+  description="Volunteering, leadership and community work by Udana Wetthasinghe, from teaching in a remote village school to coordinating IT and media for conferences."
+>
+  <PageHeader title="Volunteering and Leadership" />
+  <ul class="entries">
+    {
+      entries.map(({ data, Content }) => (
+        <li class="entry">
+          <p class="when">{data.period}</p>
+          <div class="body">
+            <h2>{data.role}</h2>
+            {data.organisation && <p>{data.organisation}</p>}
+            <div class="muted prose"><Content /></div>
+          </div>
+        </li>
+      ))
+    }
+  </ul>
+</Layout>
+
+<style>
+  h2 { font-size: 1.35rem; }
+</style>

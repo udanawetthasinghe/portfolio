@@ -1,0 +1,14 @@
+[
+  { "title": "Programming and web", "focus": ["software"], "text": "Python (NumPy, Pandas, Matplotlib, SciPy), JavaScript, Node.js, Express.js, React, Redux Toolkit, Vue.js, HTML5, CSS, REST APIs, Flask, Java/Android, Xamarin, Flutter, PHP, WordPress, R; earlier experience with Assembly, Pascal and Visual Basic" },
+  { "title": "Databases", "focus": ["software"], "text": "MySQL, SQL, database design, MongoDB, MS Access; learning PostgreSQL" },
+  { "title": "Networking (CCNA)", "focus": ["infrastructure"], "text": "Routing and switching, OSPF, VLANs, STP, EtherChannel, TCP/IP, subnetting, IP services (NAT, DHCP, DNS, NTP, SNMP), network security, ACLs, wireless, network automation, Cisco IOS" },
+  { "title": "Infrastructure and DevOps", "focus": ["software", "infrastructure"], "text": "Linux, system administration, computer lab management, server deployment, Docker, Git/GitHub, GitHub Actions, Vercel, Render, MongoDB Atlas, Google Cloud, Microsoft Azure (learning), Proxmox VE, Ansible, Moodle" },
+  { "title": "Data and maths", "text": "Statistics, data analysis and visualisation, mathematical modelling, numerical methods, integer programming and optimisation, time series (exponential smoothing), graph theory, game theory; MATLAB, GNU Octave, Lingo, Minitab" },
+  { "title": "AI tools", "text": "Claude Code, prompt engineering, AI agents" },
+  { "title": "Testing and design", "focus": ["software"], "text": "Cypress, UML, UI/UX design, Swagger/OpenAPI" },
+  { "title": "Office", "text": "MS Excel, Word, Access, PowerPoint; LibreOffice Calc and Writer" },
+  { "title": "Creative", "text": "Adobe Photoshop, Lightroom, Premiere Pro, InDesign, graphic design, photography, videography, video editing" },
+  { "title": "Soft skills", "text": "Problem solving, teaching and training, research, technical writing, event IT and media coordination, working with mixed teams of researchers and developers" },
+  { "title": "Languages", "text": "Sinhala (native), English (professional working), Finnish (learning)" },
+  { "title": "Other", "text": "Finnish driving licences B and A (motorcycle)" }
+]

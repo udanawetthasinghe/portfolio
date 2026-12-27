@@ -1,0 +1,93 @@
+---
+import Link from '../components/Link.astro';
+import { Picture } from 'astro:assets';
+import cameraPhoto from '../../photos/about/udana-with-camera-on-boardwalk.jpg';
+import portrait from '../../photos/udana-graduation-portrait-seated.jpg';
+import PageHeader from '../components/PageHeader.astro';
+import PhotoStrip from '../components/PhotoStrip.astro';
+import Layout from '../layouts/Layout.astro';
+import { interests, profile, skills } from '../lib/site';
+
+const photography = interests.find((item) => item.title === 'Photography');
+const others = interests.filter((item) => item !== photography);
+---
+
+<Layout
+  title="About"
+  description="From mathematics and statistics in Colombo to full stack development and networking in Finland: the background, skills and interests of Udana Wetthasinghe."
+>
+  <div class="intro">
+    <div>
+      <PageHeader title="About me" />
+      <div class="prose">{profile.longBio.map((text) => <p>{text}</p>)}</div>
+    </div>
+    <Picture
+      src={portrait}
+      alt="Udana Wetthasinghe seated in a wooden chair, holding a degree certificate and a red rose"
+      formats={['avif', 'webp']}
+      widths={[400, 640, 900]}
+      sizes="(min-width: 56rem) 26rem, 100vw"
+      loading="eager"
+    />
+  </div>
+
+  <section aria-labelledby="skills">
+    <h2 id="skills">Skills</h2>
+    <dl class="skills">
+      {skills.map((group) => <div><dt>{group.title}</dt><dd>{group.text}</dd></div>)}
+    </dl>
+  </section>
+
+  <section aria-labelledby="interests">
+    <h2 id="interests">Interests</h2>
+    {
+      photography && (
+        <div class="photography">
+          <Picture
+            src={cameraPhoto}
+            alt="Udana with his camera on a wooden boardwalk in Finnish nature"
+            formats={['avif', 'webp']}
+            widths={[400, 700, 1000]}
+            sizes="(min-width: 48rem) 22rem, 100vw"
+          />
+          <div>
+            <h3>{photography.title}</h3>
+            <p>{photography.text}</p>
+            {photography.link && <Link href={photography.link.url}>{photography.link.label}</Link>}
+          </div>
+        </div>
+      )
+    }
+    <ul class="interests">
+      {
+        others.map((item) => (
+          <li>
+            <h3>{item.title}</h3>
+            {item.text && <p>{item.text}</p>}
+            {item.link && <Link href={item.link.url}>{item.link.label}</Link>}
+          </li>
+        ))
+      }
+    </ul>
+  </section>
+
+  <PhotoStrip />
+</Layout>
+
+<style>
+  .intro { display: grid; gap: 2.5rem; margin-bottom: 4rem; }
+  .intro :global(img) { width: 100%; }
+  .prose { font-size: 1.08rem; line-height: 1.75; }
+  .skills > div { padding: 1rem 0; border-top: 1px solid var(--line); }
+  dt { font-weight: 600; }
+  .photography { display: grid; gap: 1.5rem; margin-bottom: 2.5rem; }
+  .photography :global(img) { width: 100%; }
+  .photography p { max-width: 34rem; margin: .5rem 0; color: var(--muted); }
+  @media (min-width: 48rem) { .photography { grid-template-columns: 22rem minmax(0, 1fr); gap: 3rem; align-items: center; } }
+  dd, .interests p { color: var(--muted); }
+  .interests { list-style: none; padding: 0; margin: 0; display: grid; gap: 1.75rem 2.5rem; grid-template-columns: repeat(auto-fill, minmax(min(100%, 17rem), 1fr)); }
+  @media (min-width: 56rem) {
+    .intro { grid-template-columns: minmax(0, 1fr) 26rem; gap: 4rem; align-items: start; }
+    .skills > div { display: grid; grid-template-columns: 15rem minmax(0, 1fr); gap: 2rem; }
+  }
+</style>

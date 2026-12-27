@@ -1,0 +1,48 @@
+---
+import Link from '../../components/Link.astro';
+import { Image } from 'astro:assets';
+import PageHeader from '../../components/PageHeader.astro';
+import Layout from '../../layouts/Layout.astro';
+import { getAlbums } from '../../lib/albums';
+import { profile } from '../../lib/site';
+
+const albums = await getAlbums();
+---
+
+<Layout
+  title="Gallery"
+  description="A small selection of nature, portrait, event and travel photography by Udana Wetthasinghe, Redwalk Photography."
+>
+  <PageHeader title="Gallery" intro="My photography journey: a small selection of nature, portraits, events and travel.">
+    <p class="more"><Link href={profile.links.facebook}>See more on the Redwalk Photography Facebook page</Link></p>
+  </PageHeader>
+  <ul class="albums">
+    {
+      albums.map(({ album, photos }) => (
+        <li>
+          <a href={`/gallery/${album.id}/`}>
+            <span class="cover">
+              {photos.length > 0 ? (
+                <Image src={photos[0].image} alt="" width={800} height={600} fit="cover" />
+              ) : (
+                <span>Photos coming soon</span>
+              )}
+            </span>
+            <h2>{album.data.title}</h2>
+          </a>
+          <p class="muted">{album.data.description}</p>
+        </li>
+      ))
+    }
+  </ul>
+</Layout>
+
+<style>
+  .more { margin-top: 1rem; }
+  .albums { list-style: none; margin: 0; padding: 0; display: grid; gap: 2.5rem 2rem; max-width: 56rem; grid-template-columns: repeat(auto-fill, minmax(min(100%, 20rem), 1fr)); }
+  a:has(.cover) { color: var(--fg); text-decoration: none; }
+  a:hover h2 { text-decoration: underline; text-decoration-color: var(--accent); }
+  .cover { display: grid; place-items: center; aspect-ratio: 4 / 3; background: var(--panel); color: var(--muted); margin-bottom: 1rem; overflow: hidden; }
+  .cover :global(img) { width: 100%; height: 100%; object-fit: cover; }
+  h2 { font-size: 1.45rem; }
+</style>

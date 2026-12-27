@@ -1,0 +1,40 @@
+---
+import { getCollection } from 'astro:content';
+import PageHeader from '../components/PageHeader.astro';
+import Layout from '../layouts/Layout.astro';
+import { byMostRecent, formatPeriod } from '../lib/format';
+
+const jobs = (await getCollection('experience')).sort(byMostRecent);
+---
+
+<Layout
+  title="Experience"
+  description="Work experience of Udana Wetthasinghe: IT infrastructure, systems analysis, software development, research and teaching at the University of Colombo, and photography."
+>
+  <PageHeader title="Experience" />
+  <ol class="timeline">
+    {
+      jobs.map(({ data }) => (
+        <li>
+          {data.start && <p class="when">{formatPeriod(data.start, data.end)}</p>}
+          <h2>{data.role}</h2>
+          <p>{[data.organisation, data.location].filter(Boolean).join(', ')}</p>
+          {data.type && <p class="muted">{data.type}</p>}
+          {data.highlights.length > 0 && <ul>{data.highlights.map((h) => <li>{h.text}</li>)}</ul>}
+        </li>
+      ))
+    }
+  </ol>
+</Layout>
+
+<style>
+  .timeline { list-style: none; margin: 0 0 0 .4rem; padding: 0; border-left: 1px solid var(--line); max-width: 52rem; }
+  .timeline > li { position: relative; padding: 0 0 3rem 2rem; }
+  .timeline > li:last-child { padding-bottom: 0; }
+  .timeline > li::before { content: ''; position: absolute; left: -.4rem; top: .5rem; width: .75rem; height: .75rem; border-radius: 50%; background: var(--accent); }
+  .when { color: var(--muted); font-size: .95rem; }
+  h2 { font-size: 1.45rem; margin: .15rem 0 .35rem; }
+  ul { margin: .9rem 0 0; padding-left: 1.15rem; }
+  ul li + li { margin-top: .4rem; }
+  ul li::marker { color: var(--accent); }
+</style>

@@ -114,7 +114,15 @@ export const collections = {
       links,
       /** Optional photos in photos/hikes/ */
       photos: z
-        .array(z.strictObject({ file: z.string(), alt: z.string(), caption: z.string().optional() }))
+        .array(
+          z.strictObject({
+            file: z.string(),
+            alt: z.string(),
+            caption: z.string().optional(),
+            /** Shown under the photo; only for photos Udana took */
+            credit: z.string().optional(),
+          }),
+        )
         .default([]),
     }),
   }),

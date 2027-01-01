@@ -39,7 +39,12 @@ const rowWidth = Math.min(34, total * 24);
             sizes={`(min-width: 48rem) ${((rowWidth * p.ratio) / total).toFixed(1)}rem, ${Math.round((100 * p.ratio) / total)}vw`}
           />
         </a>
-        {p.caption && <figcaption>{p.caption}</figcaption>}
+        {(p.caption || p.credit) && (
+          <figcaption>
+            {p.caption && <span>{p.caption}</span>}
+            {p.credit && <small>{p.credit}</small>}
+          </figcaption>
+        )}
       </figure>
     ))
   }
@@ -51,4 +56,6 @@ const rowWidth = Math.min(34, total * 24);
   a { display: block; }
   a :global(img) { width: 100%; }
   figcaption { margin-top: .4rem; font-size: .875rem; line-height: 1.4; color: var(--muted); }
+  figcaption > * { display: block; }
+  small { font-size: .8rem; }
 </style>

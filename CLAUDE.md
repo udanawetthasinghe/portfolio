@@ -79,7 +79,7 @@ links:
 A short description.
 ```
 
-Required: `title`, `years`, `sortYear`. Optional photos: save them in `photos/hikes/` and add a `photos:` list with `file:`, `alt:` and an optional `caption:` for each. They open in the lightbox.
+Required: `title`, `years`, `sortYear`. Optional photos: save them in `photos/hikes/` and add a `photos:` list with `file:`, `alt:` and an optional `caption:` for each. Add `credit: © Udana Wetthasinghe` and the copyright metadata only to photos Udana took. They open in the lightbox.
 
 ## Add a photo album
 

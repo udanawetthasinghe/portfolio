@@ -15,6 +15,7 @@ links:
 photos:
   - file: knuckles-waterfalls-2013.jpg
     alt: Waterfall dropping over layered rock into a dark forest pool, with smaller cascades below
+    credit: © Udana Wetthasinghe
 ---
 
 From the Wattegama side (Bambarella) via KMP Wadiya to Rambukoluwa, past more than 7 waterfalls. We lost the trail and walked the last half along the river, rock to rock, until a monk showed us the path to Rambukoluwa village.

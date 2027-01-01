@@ -220,8 +220,9 @@ const statusLabel = { held: '', studying: 'studying', enrolled: 'enrolled' };
   @page { size: A4; margin: 12mm 14mm; }
   @media print {
     .tools { display: none; }
-    :global(body) { display: block; font-size: 9pt; line-height: 1.35; }
-    :global(main) { padding: 0; max-width: none; }
+    /* "html" makes these win over global.css in any stylesheet order. */
+    :global(html body) { display: block; font-size: 9pt; line-height: 1.35; }
+    :global(html main) { padding: 0; max-width: none; }
     .cv { max-width: none; }
     h1 { font-size: 22pt; }
     .headline { font-size: 11pt; }

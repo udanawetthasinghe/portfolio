@@ -1,0 +1,32 @@
+---
+// Opens every a[data-pswp-width] inside a [data-lightbox] element in the lightbox.
+---
+
+<script>
+  import PhotoSwipeLightbox from 'photoswipe/lightbox';
+  import 'photoswipe/style.css';
+
+  const lightbox = new PhotoSwipeLightbox({
+    gallery: '[data-lightbox]',
+    children: 'a[data-pswp-width]',
+    bgOpacity: 0.96,
+    pswpModule: () => import('photoswipe'),
+    ...(matchMedia('(prefers-reduced-motion: reduce)').matches && { showHideAnimationType: 'none' }),
+  });
+  lightbox.on('uiRegister', () => {
+    lightbox.pswp?.ui?.registerElement({
+      name: 'caption',
+      appendTo: 'root',
+      onInit: (el, pswp) => {
+        pswp.on('change', () => {
+          el.textContent = pswp.currSlide?.data.element?.dataset.caption ?? '';
+        });
+      },
+    });
+  });
+  lightbox.init();
+</script>
+
+<style>
+  :global(.pswp__caption) { position: absolute; bottom: 0; inset-inline: 0; padding: 1rem; text-align: center; color: #fff; text-shadow: 0 0 4px #000, 0 0 2px #000; pointer-events: none; }
+</style>

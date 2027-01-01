@@ -1,24 +1,19 @@
 ---
-import { getImage, Image } from 'astro:assets';
+import { Image } from 'astro:assets';
 import type { Photo } from '../lib/albums';
+import { getFullSize } from '../lib/photos';
+import Lightbox from './Lightbox.astro';
 
 interface Props {
   photos: Photo[];
 }
-const MAX = 2000; // longest side of the full-size photo, in pixels
 
 const items = await Promise.all(
-  Astro.props.photos.map(async (photo) => {
-    const { width, height } = photo.image;
-    const scale = Math.min(1, MAX / Math.max(width, height));
-    const size = { width: Math.round(width * scale), height: Math.round(height * scale) };
-    const full = await getImage({ src: photo.image, format: 'webp', quality: 85, ...size });
-    return { ...photo, ...size, href: full.src };
-  }),
+  Astro.props.photos.map(async (photo) => ({ ...photo, ...(await getFullSize(photo.image)) })),
 );
 ---
 
-<ul class="photo-grid">
+<ul class="photo-grid" data-lightbox>
   {
     items.map((p) => (
       <li>
@@ -30,34 +25,10 @@ const items = await Promise.all(
   }
 </ul>
 
-<script>
-  import PhotoSwipeLightbox from 'photoswipe/lightbox';
-  import 'photoswipe/style.css';
-
-  const lightbox = new PhotoSwipeLightbox({
-    gallery: '.photo-grid',
-    children: 'a',
-    bgOpacity: 0.96,
-    pswpModule: () => import('photoswipe'),
-    ...(matchMedia('(prefers-reduced-motion: reduce)').matches && { showHideAnimationType: 'none' }),
-  });
-  lightbox.on('uiRegister', () => {
-    lightbox.pswp?.ui?.registerElement({
-      name: 'caption',
-      appendTo: 'root',
-      onInit: (el, pswp) => {
-        pswp.on('change', () => {
-          el.textContent = pswp.currSlide?.data.element?.dataset.caption ?? '';
-        });
-      },
-    });
-  });
-  lightbox.init();
-</script>
+<Lightbox />
 
 <style>
   .photo-grid { list-style: none; margin: 0; padding: 0; display: grid; gap: 1rem; grid-template-columns: repeat(auto-fill, minmax(min(100%, 18rem), 1fr)); }
   a { display: block; aspect-ratio: 1; overflow: hidden; background: var(--panel); }
   a :global(img) { width: 100%; height: 100%; object-fit: cover; }
-  :global(.pswp__caption) { position: absolute; bottom: 0; inset-inline: 0; padding: 1rem; text-align: center; color: #fff; text-shadow: 0 0 4px #000, 0 0 2px #000; pointer-events: none; }
 </style>

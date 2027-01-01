@@ -79,7 +79,7 @@ links:
 A short description.
 ```
 
-Required: `title`, `years`, `sortYear`. Optional photo: save it in `photos/hikes/`, named after the hike file, and add `photo:` with `file: my-hike.jpg` and `alt:`.
+Required: `title`, `years`, `sortYear`. Optional photos: save them in `photos/hikes/` and add a `photos:` list with `file:`, `alt:` and an optional `caption:` for each. They open in the lightbox.
 
 ## Add a photo album
 

@@ -29,12 +29,13 @@ npm run build    # creates dist/
 
 Smaller versions are created during the build. The first photo is the album cover.
 
-**Hike photos:** save the photo in `photos/hikes/`, named after the hike file, and add this to the hike in `src/content/hikes/`:
+**Hike photos:** save the photos in `photos/hikes/` and add this to the hike in `src/content/hikes/`. The caption is optional:
 
 ```yaml
-photo:
-  file: sri-pada.jpg
-  alt: What the photo shows
+photos:
+  - file: my-hike.jpg
+    alt: What the photo shows
+    caption: Route and date
 ```
 
 **"From my lens" strip** (Home and About): list the photos in `src/content/site/photo-strip.json`. Four fit best. Point to album photos instead of copying them.

@@ -1,0 +1,54 @@
+---
+import { Picture } from 'astro:assets';
+import type { CollectionEntry } from 'astro:content';
+import { getHikePhoto } from '../lib/hikes';
+import { getFullSize } from '../lib/photos';
+
+interface Props {
+  hike: CollectionEntry<'hikes'>['data'];
+}
+const { hike } = Astro.props;
+
+const photos = await Promise.all(
+  hike.photos.map(async (photo) => {
+    const image = getHikePhoto(photo.file);
+    return { ...photo, image, ratio: image.width / image.height, full: await getFullSize(image) };
+  }),
+);
+
+// Photos share one row at equal height: at most 34rem wide and about 24rem high.
+const total = photos.reduce((sum, p) => sum + p.ratio, 0);
+const rowWidth = Math.min(34, total * 24);
+---
+
+<div class="photos" style={`max-width: ${rowWidth.toFixed(2)}rem`}>
+  {
+    photos.map((p) => (
+      <figure style={`flex-grow: ${p.ratio.toFixed(4)}`}>
+        <a
+          href={p.full.href}
+          data-pswp-width={p.full.width}
+          data-pswp-height={p.full.height}
+          data-caption={`${hike.title}, ${p.caption ?? hike.years}`}
+        >
+          <Picture
+            src={p.image}
+            alt={p.alt}
+            formats={['avif', 'webp']}
+            widths={[400, 700, 1100]}
+            sizes={`(min-width: 48rem) ${((rowWidth * p.ratio) / total).toFixed(1)}rem, ${Math.round((100 * p.ratio) / total)}vw`}
+          />
+        </a>
+        {p.caption && <figcaption>{p.caption}</figcaption>}
+      </figure>
+    ))
+  }
+</div>
+
+<style>
+  div.photos { margin: 1rem 0; display: flex; gap: .75rem; }
+  figure { flex: 1 1 0; min-width: 0; }
+  a { display: block; }
+  a :global(img) { width: 100%; }
+  figcaption { margin-top: .4rem; font-size: .875rem; line-height: 1.4; color: var(--muted); }
+</style>

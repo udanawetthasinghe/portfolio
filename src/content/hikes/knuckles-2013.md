@@ -12,6 +12,9 @@ links:
     url: https://kasunamarasena.blogspot.com/2013/10/the-hike-of-my-life-4-days-in-knuckles_22.html
   - label: "Blog: final day"
     url: https://kasunamarasena.blogspot.com/2014/01/the-hike-of-my-life-4-days-in-knuckles.html
+photos:
+  - file: knuckles-waterfalls-2013.jpg
+    alt: Waterfall dropping over layered rock into a dark forest pool, with smaller cascades below
 ---
 
 From the Wattegama side (Bambarella) via KMP Wadiya to Rambukoluwa, past more than 7 waterfalls. We lost the trail and walked the last half along the river, rock to rock, until a monk showed us the path to Rambukoluwa village.

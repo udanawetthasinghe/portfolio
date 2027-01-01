@@ -112,8 +112,10 @@ export const collections = {
       sortYear: z.number(),
       duration: z.string().optional(),
       links,
-      /** Optional photo in photos/hikes/ */
-      photo: z.strictObject({ file: z.string(), alt: z.string() }).optional(),
+      /** Optional photos in photos/hikes/ */
+      photos: z
+        .array(z.strictObject({ file: z.string(), alt: z.string(), caption: z.string().optional() }))
+        .default([]),
     }),
   }),
   albums: defineCollection({

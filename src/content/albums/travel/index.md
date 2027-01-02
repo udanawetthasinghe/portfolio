@@ -21,7 +21,4 @@ photos:
   - file: small-cottage-in-meadow.jpg
     alt: Small cottage with a wooden gable in a meadow under a blue sky
     caption: Cottage in the meadow
-  - file: new-year-fireworks-2024.jpg
-    alt: Red and gold fireworks over a lit sign tower and parked cars
-    caption: New Year's Eve, 2024
 ---

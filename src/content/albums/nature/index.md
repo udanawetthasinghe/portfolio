@@ -20,5 +20,5 @@ photos:
     caption: Northern lights, September 2025
   - file: misty-mountain-trail-sri-lanka.jpg
     alt: Hikers on a dirt track towards cloud-covered mountains
-    caption: On the trail, Sri Lanka, 2019
+    caption: On the trail, Sri Lanka, 5 January 2019
 ---
